@@ -1,0 +1,48 @@
+name: Build Locket Photobooth IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: 'Link tải trực tiếp file Locket .ipa đã giải mã (từ GitHub Releases của bạn)'
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout mã nguồn Tweak
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Theos và iOS SDK
+        run: |
+          brew install ldid xz
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com/xybp888/iOS-SDKs/releases/download/iOS-SDKs/iPhoneOS16.5.sdk.tar.xz -o sdk.tar.xz
+          tar -xf sdk.tar.xz -C $HOME/theos/sdks
+          rm sdk.tar.xz
+
+      - name: Biên dịch Tweak (.dylib)
+        env:
+          THEOS: /Users/runner/theos
+        run: |
+          make package FINALPACKAGE=1
+          mkdir -p build_out
+          DEB_FILE=$(ls packages/*.deb | head -n 1)
+          tar -xf "$DEB_FILE" -C build_out
+          tar -xf build_out/data.tar.* -C build_out
+          find build_out -name "*.dylib" -exec cp {} ./LocketPhotobooth.dylib \;
+
+      - name: Tải file Locket IPA gốc và nhúng Dylib bằng Cyan
+        run: |
+          pip3 install --upgrade pypa-cyan || pip3 install --upgrade https://github.com/asdfzxcvbn/pypa-cyan/archive/refs/heads/main.zip
+          curl -L "${{ inputs.ipa_url }}" -o input.ipa
+          cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite
+
+      - name: Xuất file Locket_Photobooth.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Locket_Photobooth_IPA
+          path: Locket_Photobooth.ipa
