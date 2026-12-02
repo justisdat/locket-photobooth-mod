@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       ipa_url:
-        description: 'Link tai truc tiep file Locket .ipa da giai ma'
+        description: 'Link file Locket IPA'
         required: true
         type: string
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
