@@ -21,8 +21,8 @@ jobs:
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           mkdir -p $HOME/theos/sdks
           XCODE_SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          SDK_NAME=$(basename "$XCODE_SDK")
-          cp -R "$XCODE_SDK" "$HOME/theos/sdks/$SDK_NAME"
+          SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)
+          ln -s "$XCODE_SDK" "$HOME/theos/sdks/iPhoneOS${SDK_VER}.sdk"
           ls -la "$HOME/theos/sdks/"
 
       - name: Compile Tweak
@@ -30,7 +30,8 @@ jobs:
           THEOS: /Users/runner/theos
         run: |
           make FINALPACKAGE=1
-          cp .theos/obj/arm64/LocketPhotobooth.dylib ./LocketPhotobooth.dylib
+          DYLIB_PATH=$(find .theos/obj -name "LocketPhotobooth.dylib" | head -n 1)
+          cp "$DYLIB_PATH" ./LocketPhotobooth.dylib
           ls -lh ./LocketPhotobooth.dylib
 
       - name: Inject Dylib with Cyan
@@ -38,7 +39,7 @@ jobs:
           python3 -m pip install --upgrade --break-system-packages https://github.com/asdfzxcvbn/pypa-cyan/archive/refs/heads/main.zip
           curl -fL "${{ inputs.ipa_url }}" -o input.ipa
           file input.ipa
-          cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite
+          (cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite) || (python3 -m cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite)
           ls -lh Locket_Photobooth.ipa
 
       - name: Upload Artifact
