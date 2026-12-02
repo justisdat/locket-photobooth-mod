@@ -15,14 +15,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Theos and SDK
+      - name: Install Theos and Link Xcode SDK
         run: |
           brew install ldid xz
           git clone --recursive https://github.com/theos/theos.git $HOME/theos
           mkdir -p $HOME/theos/sdks
-          curl -L https://github.com/xybp888/iOS-SDKs/releases/download/iOS-SDKs/iPhoneOS16.5.sdk.tar.xz -o sdk.tar.xz
-          tar -xf sdk.tar.xz -C $HOME/theos/sdks
-          rm sdk.tar.xz
+          XCODE_SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          cp -R "$XCODE_SDK" "$HOME/theos/sdks/"
 
       - name: Compile Tweak
         env:
