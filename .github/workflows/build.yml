@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
 
       - name: Inject Dylib with Cyan
         run: |
-          pip3 install --upgrade https://github.com/asdfzxcvbn/pypa-cyan/archive/refs/heads/main.zip
+          python3 -m pip install --upgrade --break-system-packages https://github.com/asdfzxcvbn/pypa-cyan/archive/refs/heads/main.zip
           curl -L "${{ inputs.ipa_url }}" -o input.ipa
           cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite
 
