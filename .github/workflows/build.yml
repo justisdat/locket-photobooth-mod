@@ -23,7 +23,6 @@ jobs:
           XCODE_SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)
           ln -s "$XCODE_SDK" "$HOME/theos/sdks/iPhoneOS${SDK_VER}.sdk"
-          ls -la "$HOME/theos/sdks/"
 
       - name: Compile Tweak
         env:
@@ -36,14 +35,16 @@ jobs:
 
       - name: Inject Dylib with Cyan
         run: |
-          python3 -m pip install --upgrade --break-system-packages https://github.com/asdfzxcvbn/pypa-cyan/archive/refs/heads/main.zip
+          python3 -m pip install --upgrade --break-system-packages https://github.com/asdfzxcvbn/pyzule-rw/archive/refs/heads/main.zip
           curl -fL "${{ inputs.ipa_url }}" -o input.ipa
           file input.ipa
-          (cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite) || (python3 -m cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite)
+          cyan -i input.ipa -o Locket_Photobooth.ipa -f LocketPhotobooth.dylib -n "Locket Booth" --overwrite
           ls -lh Locket_Photobooth.ipa
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Locket_Photobooth_IPA
-          path: Locket_Photobooth.ipa
+          path: |
+            Locket_Photobooth.ipa
+            LocketPhotobooth.dylib
